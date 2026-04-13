@@ -1,0 +1,27 @@
+[package]
+name = "agent"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+protocol = { path = "../protocol" }
+lgtv = { path = "../../../lgtv-rs" }
+tokio = { workspace = true }
+tokio-tungstenite = { version = "0.21", features = ["rustls-tls-webpki-roots"] }
+futures-util = "0.3"
+serde = { workspace = true }
+serde_json = { workspace = true }
+toml = "0.8"
+clap = { version = "4", features = ["derive"] }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+anyhow = { workspace = true }
+rustls = "0.22"
+rustls-pemfile = "2"
+webpki-roots = "0.26"
+rustls-native-certs = "0.7"
+rustls-pki-types = "1"
+rand = "0.8"
+http = "1"
+url = "2"
