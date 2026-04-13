@@ -1,0 +1,8 @@
+/target
+**/target
+Cargo.lock.bak
+dev-certs/
+.DS_Store
+/agent.toml
+/control-plane.toml
+.claude/settings.local.json
