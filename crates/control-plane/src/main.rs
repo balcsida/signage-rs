@@ -1,4 +1,6 @@
 mod api;
+mod player;
+mod slides;
 mod state;
 mod tls;
 mod transport;
@@ -31,8 +33,14 @@ struct Config {
     listen_addr: SocketAddr,
     cert_path: PathBuf,
     key_path: PathBuf,
+    #[serde(default = "default_db_path")]
+    db_path: PathBuf,
     #[serde(default)]
     agents: Vec<AgentEntry>,
+}
+
+fn default_db_path() -> PathBuf {
+    PathBuf::from("data/control-plane.db")
 }
 
 #[tokio::main]
@@ -54,15 +62,32 @@ async fn main() -> Result<()> {
         .into_iter()
         .map(|a| (a.id, a.token))
         .collect();
-    let state = AppState::new(tokens);
+
+    if let Some(parent) = cfg.db_path.parent() {
+        if !parent.as_os_str().is_empty() {
+            std::fs::create_dir_all(parent).ok();
+        }
+    }
+    let db_url = format!("sqlite://{}?mode=rwc", cfg.db_path.display());
+    let db = sqlx::sqlite::SqlitePoolOptions::new()
+        .connect(&db_url)
+        .await
+        .with_context(|| format!("opening sqlite at {}", cfg.db_path.display()))?;
+    sqlx::migrate!("./migrations")
+        .run(&db)
+        .await
+        .context("running migrations")?;
+    info!(db = %cfg.db_path.display(), "sqlite ready");
+
+    let state = AppState::new(tokens, db.clone());
 
     let tls_cfg = tls::load_tls(&cfg.cert_path, &cfg.key_path).await?;
 
     let app: Router = Router::new()
         .merge(transport::router(state.clone()))
-        .merge(api::router(state.clone()));
-    // TODO: .merge(slides::router(state.clone())) — added by slide-editor integration
-    // TODO: .merge(player::router(state.clone())) — added by slide-editor integration
+        .merge(api::router(state.clone()))
+        .merge(slides::router_with_pool(db.clone()))
+        .merge(player::router_with_pool(db.clone()));
 
     info!(addr = %cfg.listen_addr, "starting TLS server");
     axum_server::bind_rustls(cfg.listen_addr, tls_cfg)

@@ -6,3 +6,6 @@ dev-certs/
 /agent.toml
 /control-plane.toml
 .claude/settings.local.json
+/data/
+/frontend/node_modules/
+/frontend/dist/
