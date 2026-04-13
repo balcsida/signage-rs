@@ -1,0 +1,12 @@
+control_plane_url = "wss://localhost:8443/agent/ws"
+agent_id = "office-a"
+token = "dev-token-office-a"
+ca_cert_path = "dev-certs/localhost.crt"
+
+# Each device is an LG WebOS TV reachable on the agent's LAN.
+# [[devices]]
+# id = "tv-lobby"
+# host = "192.168.1.50"
+# mac = "aa:bb:cc:dd:ee:ff"
+# client_key = "paste-your-lgtv-client-key-here"
+# ssl = true
